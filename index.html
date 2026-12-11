@@ -526,7 +526,7 @@
   </div>
 </div>
 
-<script src="data.js?v=535aee1a19"></script>
+<script src="data.js?v=8cb1ad5697"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
@@ -1130,14 +1130,16 @@
     }
 
     let basis = '';
+    const half = md.half_life ? `최근 경기 가중 반감기 ${md.half_life}일` : '시즌 동일 가중';
     if(m.sport==='soccer'){
-      basis = `산출 근거: 기대득점 ${esc(m.home)} ${md.lam_home} : ${esc(m.away)} ${md.lam_away} · 포아송 스코어 그리드(합 ${md.expected_goals}골)에서 1X2·O/U·핸디캡 계산`;
+      const rho = md.rho!=null ? ` · 저득점 보정 ρ ${md.rho>0?'+':''}${md.rho}` : '';
+      basis = `산출 근거: Dixon-Coles 기대득점 ${esc(m.home)} ${md.lam_home} : ${esc(m.away)} ${md.lam_away} (합 ${md.expected_goals}골)${rho} · ${half} 적합 · 0~8골 스코어 그리드에서 1X2·O/U·핸디캡 계산`;
     } else if(m.sport==='volleyball'){
-      basis = `산출 근거: 세트 승률 ${md.p_set} · 세트 스코어 분포(3-0~2-3)에서 승패·세트 O/U·세트 핸디캡 계산`;
+      basis = `산출 근거: 세트 승률 ${md.p_set} · ${half} Bradley-Terry · 세트 스코어 분포(3-0~2-3)에서 승패·세트 O/U·세트 핸디캡 계산`;
     } else if(m.sport==='baseball'){
-      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin} 정규분포`;
+      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin} 정규분포 · ${half}`;
     } else {
-      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin}의 정규분포로 승패·핸디캡·O/U 계산`;
+      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin}의 정규분포로 승패·핸디캡·O/U 계산 · ${half}`;
     }
 
     return `<div class="dsec"><h3>배당 분석</h3>
