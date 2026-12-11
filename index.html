@@ -1326,7 +1326,7 @@
 
   $('#notes').innerHTML = (D.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('') +
     `<li>본 화면은 분석 정보 제공용이며, 베팅 사이트가 아니고 실제 베팅을 대신하지 않습니다. 만 19세 미만은 이용할 수 없습니다.</li>`;
-  $('#stamp').textContent = 'ROLLING SPORTS PICK · engine v1 · ' + (D.generated_label||'');
+  $('#stamp').textContent = 'ROLLING SPORTS PICK · engine v2 (Dixon-Coles) · ' + (D.generated_label||'');
   render();
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
