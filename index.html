@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>롤링스포츠픽</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32'%3E%3Cpath d='M2 12.2C7.2 3.8 15.4 2.6 22 7c6.6-4.4 14.8-3.2 20 5.2-6-1.6-11-.8-15 1.4-1.7 1-3.3 1.6-5 1.6s-3.3-.6-5-1.6c-4-2.2-9-3-15-1.4Z' fill='%23E4002B'/%3E%3Cpath d='M2.4 13.6C6.4 23.6 13.4 29.4 22 29.4s15.6-5.8 19.6-15.8c-6.2 2.4-11.4 2.8-15.4 1.8-1.6-.4-3-.9-4.2-.9s-2.6.5-4.2.9c-4 1-9.2.6-15.4-1.8Z' fill='%23E4002B'/%3E%3Cpath d='M14.6 16.4c.2 7.6 3.2 12.4 7.4 12.4s7.2-4.8 7.4-12.4c-2.4 1.6-4.9 2.4-7.4 2.4s-5-.8-7.4-2.4Z' fill='%23FF4D6D'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#080B0A; --panel:#111816; --panel2:#0D1312; --line:#22302B; --line2:#2E403A;
     --text:#EAF2ED; --muted:#8DA39A; --dim:#5F746C;
     --lime:#C8F23C; --lime-ink:#0B1206; --teal:#3AD9C6; --red:#FF6F5E; --amber:#FFC65C;
-    --tongue:#E4002B;
     --shadow:0 10px 30px rgba(0,0,0,.45);
     --r:16px;
   }
@@ -19,7 +17,6 @@
       --bg:#F1F4EE; --panel:#FFFFFF; --panel2:#F7F9F3; --line:#DCE4D9; --line2:#C9D4C6;
       --text:#0D1512; --muted:#5C6F66; --dim:#849790;
       --lime:#6E9600; --lime-ink:#FFFFFF; --teal:#0B8C80; --red:#C9402F; --amber:#9A6B00;
-      --tongue:#D6001C;
       --shadow:0 8px 24px rgba(20,40,30,.08);
     }
   }
@@ -35,9 +32,9 @@
   /* ---------- header ---------- */
   header{position:relative;padding:18px 0 12px;border-bottom:1px solid var(--line)}
   .brandrow{display:flex;align-items:center;gap:10px}
-  .lips{width:38px;height:30px;flex:0 0 auto;display:block;filter:drop-shadow(0 2px 6px rgba(228,0,43,.35))}
-  .brand{font-size:19px;font-weight:800;letter-spacing:-.02em;min-width:0}
-  .brand small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.14em;margin-top:1px;white-space:nowrap}
+  .brand{min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .brand .ko{display:block;font-size:21px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
+  .brand small{display:block;font-size:9px;font-weight:600;color:var(--dim);letter-spacing:.34em;margin-top:4px;white-space:nowrap}
   .livep{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);
     border:1px solid var(--line);padding:6px 9px;border-radius:999px;background:var(--panel2);white-space:nowrap}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(200,242,60,.6);
@@ -67,8 +64,8 @@
 
   /* ---------- rule strip ---------- */
   .rulebar{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 11px;
-    border:1px solid var(--line);border-left:3px solid var(--tongue);border-radius:10px;background:var(--panel2)}
-  .rulebar .rk{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--tongue);white-space:nowrap;padding-top:2px}
+    border:1px solid var(--line);border-left:2px solid var(--lime);border-radius:10px;background:var(--panel2)}
+  .rulebar .rk{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted);white-space:nowrap;padding-top:2px}
   .rulebar .rt{font-size:11px;color:var(--muted);line-height:1.5}
   .rulebar .rt b{color:var(--text);font-weight:600}
 
@@ -241,13 +238,7 @@
 <div class="wrap">
   <header>
     <div class="brandrow">
-      <svg class="lips" viewBox="0 0 44 32" aria-label="롤링스포츠픽">
-        <path d="M2 12.2C7.2 3.8 15.4 2.6 22 7c6.6-4.4 14.8-3.2 20 5.2-6-1.6-11-.8-15 1.4-1.7 1-3.3 1.6-5 1.6s-3.3-.6-5-1.6c-4-2.2-9-3-15-1.4Z" fill="#E4002B"/>
-        <path d="M2.4 13.6C6.4 23.6 13.4 29.4 22 29.4s15.6-5.8 19.6-15.8c-6.2 2.4-11.4 2.8-15.4 1.8-1.6-.4-3-.9-4.2-.9s-2.6.5-4.2.9c-4 1-9.2.6-15.4-1.8Z" fill="#E4002B"/>
-        <path d="M14.6 16.4c.2 7.6 3.2 12.4 7.4 12.4s7.2-4.8 7.4-12.4c-2.4 1.6-4.9 2.4-7.4 2.4s-5-.8-7.4-2.4Z" fill="#FF4D6D"/>
-        <path d="M18.4 21.6c.7 2.8 1.9 4.4 3.6 4.4s2.9-1.6 3.6-4.4c-1.2.5-2.4.8-3.6.8s-2.4-.3-3.6-.8Z" fill="#B00020" opacity=".5"/>
-      </svg>
-      <div class="brand">롤링스포츠픽<small>ROLLING SPORTS PICK</small></div>
+      <div class="brand"><span class="ko">롤링스포츠픽</span><small>ROLLING SPORTS PICK</small></div>
       <div class="livep"><span class="dot"></span><span id="gen">불러오는 중</span></div>
     </div>
     <div class="subline">
@@ -292,16 +283,16 @@
     <div class="tabs" id="tabs"></div>
   </div>
 
-  <section id="sec-results">
-    <div class="shead"><h2>지난 경기 결과</h2><div class="rule"></div><div class="meta" id="resmeta"></div></div>
-    <p class="sdesc">끝난 경기의 실제 스코어와 그 경기 예측의 적중 여부입니다. 축구는 90분 정규시간 스코어.</p>
-    <div class="results" id="results"></div>
-  </section>
-
   <section id="sec-picks">
     <div class="shead"><h2>오늘의 메인 픽</h2><div class="rule"></div><div class="meta" id="pickmeta"></div></div>
     <p class="sdesc">모델 확률·시장 배당·표본을 함께 본 상위 추천. 최대 20경기, 경기당 1건, 경기 시작이 빠른 순.</p>
     <div class="picks" id="picks"></div>
+  </section>
+
+  <section id="sec-results">
+    <div class="shead"><h2>지난 경기 결과</h2><div class="rule"></div><div class="meta" id="resmeta"></div></div>
+    <p class="sdesc">끝난 경기의 실제 스코어와 그 경기 예측의 적중 여부입니다. 축구는 90분 정규시간 스코어.</p>
+    <div class="results" id="results"></div>
   </section>
 
   <section id="sec-games">
