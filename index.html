@@ -406,6 +406,13 @@
     <div class="tabs" id="tabs"></div>
   </div>
 
+  <section id="sec-games">
+    <div class="shead"><h2>전체 분석 경기</h2><div class="rule"></div><div class="meta" id="gmeta"></div></div>
+    <p class="sdesc">이 구간 모든 경기를 모델로 분석했습니다. 경기를 누르면 배당 분석·최근 10경기·피로도/원정 이동·선택 근거까지 상세 분석이 열립니다.</p>
+    <div class="lgstrip" id="lgstrip"></div>
+    <div id="games"></div>
+  </section>
+
   <section id="sec-picks">
     <div class="shead"><h2>오늘의 메인 픽</h2><div class="rule"></div><div class="meta" id="pickmeta"></div></div>
     <p class="sdesc">모델 확률·시장 배당·표본을 함께 본 상위 추천. 최대 20경기, 경기당 1건, 경기 시작이 빠른 순.</p>
@@ -414,7 +421,7 @@
 
   <section id="sec-draws">
     <div class="shead"><h2>⚖️ 무승부 전용 분석</h2><div class="rule"></div><div class="meta" id="drawmeta"></div></div>
-    <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 상위 5경기입니다. 카드를 누르면 상세 분석이 열립니다.</p>
+    <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률이 <b style="color:var(--text)">25% 이상</b>인 경기를 모두 올립니다(한쪽으로 크게 기우는 경기만 제외). 순서는 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 순입니다. 카드를 누르면 상세 분석이 열립니다.</p>
     <div class="lgstats" id="drawsum"></div>
     <div class="draws" id="draws"></div>
   </section>
@@ -423,13 +430,6 @@
     <div class="shead"><h2>지난 경기 결과</h2><div class="rule"></div><div class="meta" id="resmeta"></div></div>
     <p class="sdesc">끝난 경기의 실제 스코어와 그 경기 예측의 적중 여부입니다. 축구는 90분 정규시간 스코어.</p>
     <div class="results" id="results"></div>
-  </section>
-
-  <section id="sec-games">
-    <div class="shead"><h2>전체 분석 경기</h2><div class="rule"></div><div class="meta" id="gmeta"></div></div>
-    <p class="sdesc">경기를 누르면 배당 분석·최근 10경기·피로도/원정 이동·선택 근거까지 상세 분석이 열립니다.</p>
-    <div class="lgstrip" id="lgstrip"></div>
-    <div id="games"></div>
   </section>
 
   <section id="sec-report">
@@ -461,7 +461,7 @@
   </div>
 </div>
 
-<script src="data.js?v=7e8688f31b"></script>
+<script src="data.js?v=aacf0e5491"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
@@ -469,7 +469,7 @@
   const S = { tab:'all', report:'live' };
   const SPORTS = [['soccer','축구'],['basketball','농구'],['volleyball','배구'],['baseball','야구']];
   const SPORT_KEYS = SPORTS.map(([k])=>k);
-  const modeOf = (t)=> t==='draw' ? 'draw' : (t==='results' ? 'results' : 'sport');
+  const modeOf = (t)=> t==='picks' ? 'picks' : (t==='draw' ? 'draw' : (t==='results' ? 'results' : 'sport'));
   const sportOf = (t)=> SPORT_KEYS.indexOf(t)>=0 ? t : 'all';
   const SPORT_KO = {soccer:'축구',basketball:'농구',volleyball:'배구',baseball:'야구'};
   const ICON = {soccer:'⚽',basketball:'🏀',volleyball:'🏐',baseball:'⚾'};
@@ -524,6 +524,7 @@
   (D.matches||[]).forEach(m=>{ counts[m.sport]=(counts[m.sport]||0)+1; });
   const TABS = [
     {k:'all', label:'전체', c:(D.matches||[]).length},
+    {k:'picks', label:'추천픽', c:(D.main_picks||[]).length},
     {k:'draw', label:'무승부', c:(D.draw_picks||[]).length},
     {k:'results', label:'경기 결과', c:(D.recent_results||[]).length},
     {sep:true}
@@ -550,7 +551,7 @@
   function scrollToTopSection(){
     const bar = document.querySelector('.tabs-outer');
     const bh = bar ? bar.getBoundingClientRect().height : 0;
-    for(const sel of ['#sec-picks','#sec-draws','#sec-results','#sec-games','#sec-report']){
+    for(const sel of ['#sec-games','#sec-picks','#sec-draws','#sec-results','#sec-report']){
       const el = document.querySelector(sel);
       if(!el || el.style.display==='none') continue;
       const top = el.getBoundingClientRect().top + window.scrollY - bh - 4;
@@ -559,10 +560,12 @@
     }
   }
 
-  // 어떤 탭에서 무엇을 보여줄지 — 무승부·경기 결과 탭은 해당 섹션만 전면에
+  // 어떤 탭에서 무엇을 보여줄지 — 추천픽·무승부·경기 결과 탭은 해당 섹션만 전면에
   function setSections(mode, sport){
     const on = (sel, v)=>{ const el = document.querySelector(sel); if(el) el.style.display = v ? '' : 'none'; };
-    if(mode==='draw'){
+    if(mode==='picks'){
+      on('#sec-picks',1); on('#sec-draws',0); on('#sec-results',0); on('#sec-games',0); on('#sec-report',0);
+    } else if(mode==='draw'){
       on('#sec-picks',0); on('#sec-draws',1); on('#sec-results',0); on('#sec-games',0); on('#sec-report',0);
     } else if(mode==='results'){
       on('#sec-picks',0); on('#sec-draws',0); on('#sec-results',1); on('#sec-games',0); on('#sec-report',1);
@@ -701,7 +704,7 @@
   function renderDraws(){
     const list = D.draw_picks || [];
     $('#draws').innerHTML = list.length ? list.map(drawCard).join('')
-      : `<div class="empty">지금 구간에 무승부 후보로 올릴 축구 경기가 없습니다.<br>축구 일정이 잡히면 무승부 적합도 상위 5경기가 여기에 표시됩니다.</div>`;
+      : `<div class="empty">지금 구간에 무승부 후보로 올릴 축구 경기가 없습니다.<br>축구 일정이 잡히면 무승부 확률 25% 이상인 경기가 여기에 표시됩니다.</div>`;
     $('#drawmeta').textContent = list.length ? list.length+'경기 · 적합도 순' : '0경기';
   }
 
@@ -719,7 +722,7 @@
       `<span>${dm(r.date_kst)} ${esc(r.league)} ${esc(r.home_short||r.home)}–${esc(r.away_short||r.away)} <b>${esc(r.actual)}</b> ${r.result==='win'?'<i style="color:var(--lime);font-style:normal">적중</i>':'<i style="color:var(--dim);font-style:normal">무승부 아님</i>'}</span>`
     ).join('');
     const checkTxt = (ck && ck.n)
-      ? `최근 ${ck.days}일 종료 축구 ${ck.pool}경기 가운데 무승부 적합도 상위 ${ck.n}경기 → <b>${ck.win}/${ck.n} 실제 무승부</b> (${((ck.acc||0)*100).toFixed(0)}%)`
+      ? `최근 ${ck.days}일 종료 축구 가운데 무승부 확률 ${ck.min_prob!=null?Math.round(ck.min_prob*100):25}% 이상 ${ck.n}경기 → <b>${ck.win}/${ck.n} 실제 무승부</b> (${((ck.acc||0)*100).toFixed(0)}%)`
       : '초기 검증 표본이 아직 없습니다.';
     box.innerHTML = `
       <div class="lgstat">
