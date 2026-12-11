@@ -253,6 +253,40 @@
   .meter{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
   .meter i{display:block;height:100%;background:var(--lime)}
 
+  /* 상단·무승부 탭 무승부 KPI */
+  .dbar{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;border-top:1px solid var(--line);
+    background:var(--panel2);color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+  .dbar:active{background:var(--panel)}
+  .dbar-k{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--amber);
+    white-space:nowrap;letter-spacing:-.01em}
+  .dbar-k i{display:block;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+  .dbar-v{font-family:"Barlow Condensed",sans-serif;font-size:27px;line-height:1;font-weight:600;color:var(--amber);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .dbar-m{flex:1;min-width:0;font-size:10.5px;color:var(--muted);line-height:1.4;word-break:keep-all}
+  .dbar-m b{color:var(--text);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .dbar-go{flex:none;font-size:15px;color:var(--dim)}
+
+  .drawkpi{border:1px solid var(--line2);border-radius:14px;overflow:hidden;margin:2px 0 12px;box-shadow:var(--shadow);
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%)}
+  .drawkpi .dk-top{display:flex;align-items:center;gap:7px;padding:10px 12px 0}
+  .drawkpi .dk-top .t{font-size:12.5px;font-weight:800;letter-spacing:.01em}
+  .drawkpi .dk-top .t i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);
+    margin-right:6px;vertical-align:1px}
+  .drawkpi .dk-top .m{margin-left:auto;font-size:10px;color:var(--dim);white-space:nowrap}
+  .dk-grid{display:grid;grid-template-columns:1fr 1fr;margin-top:9px;border-top:1px solid var(--line)}
+  .dk-cell{padding:10px 12px 12px;min-width:0}
+  .dk-cell+.dk-cell{border-left:1px solid var(--line)}
+  .dk-cell .n{font-size:10.5px;color:var(--muted);font-weight:700;word-break:keep-all}
+  .dk-cell .p{font-family:"Barlow Condensed",sans-serif;font-size:42px;line-height:.92;font-weight:600;
+    margin-top:3px;color:var(--amber);font-variant-numeric:tabular-nums}
+  .dk-cell .p small{font-size:18px;margin-left:1px}
+  .dk-cell .m{font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.45}
+  .dk-cell .m b{color:var(--text);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .dk-foot{padding:8px 12px 10px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--dim);line-height:1.55;
+    word-break:keep-all}
+  .dk-foot b{color:var(--muted);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .dashna{font-size:.5em;opacity:.55;vertical-align:.18em;font-family:inherit}
+
   /* ---------- detail sheet ---------- */
   html.lock{overflow:hidden}
   .pick,.g{cursor:pointer}
@@ -265,19 +299,33 @@
   .sheet.on .sheet-bg{opacity:1}
   .sheet-card{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
     -webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--line2);border-bottom:0;
-    border-radius:22px 22px 0 0;padding:6px 16px calc(22px + env(safe-area-inset-bottom));
+    border-radius:22px 22px 0 0;padding:0 16px calc(22px + env(safe-area-inset-bottom));
     box-shadow:0 -18px 50px rgba(0,0,0,.5);transform:translateY(16px);opacity:0;
     transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
   .sheet.on .sheet-card{transform:none;opacity:1}
   @media(min-width:760px){
     .sheet-card{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;
       transform:translate(-50%,-46%);border-radius:20px;border-bottom:1px solid var(--line2);padding-bottom:20px}
+    .shtop{border-radius:20px 20px 0 0}
     .sheet.on .sheet-card{transform:translate(-50%,-50%)}
   }
   .grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:7px auto 4px}
-  .shx{position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
-    background:var(--panel2);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;font-family:inherit;z-index:2}
-  .dtop{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding-right:34px;flex-wrap:wrap}
+  /* 헤더 — 스크롤해도 상단에 붙는 '← 뒤로가기' */
+  .shtop{position:sticky;top:0;z-index:5;margin:0 -16px;padding:2px 14px 9px;background:var(--panel);
+    border-bottom:1px solid var(--line2);border-radius:22px 22px 0 0;box-shadow:0 8px 20px -10px rgba(0,0,0,.7)}
+  .sheet-card:focus{outline:none}
+  #sheetBody{padding-top:7px}
+  .shtop .grab{margin:5px auto 7px}
+  .shrow{display:flex;align-items:center;gap:10px}
+  .shback{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px 0 13px;
+    border:1.5px solid var(--lime);border-radius:999px;background:var(--lime);color:var(--lime-ink);
+    font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+    box-shadow:0 3px 10px -3px rgba(0,0,0,.5)}
+  .shback .ar{font-size:17px;line-height:1;font-weight:900}
+  .shback:active{transform:translateY(1px);filter:brightness(.92)}
+  .shback:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .shrow-t{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .dtop{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding-right:0;flex-wrap:wrap}
   .dtop .dchip{border:1px solid var(--line2);border-radius:999px;padding:2px 8px;font-size:10.5px}
   .dtop .dtime{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--text)}
   .dmatch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px;font-weight:800;
@@ -398,6 +446,12 @@
       <div class="lab">경기 분석<br>메인 픽 <span id="pcount">–</span></div>
       <div class="note" id="boardnote">모델이 실제 일정·성적·배당으로 계산한 확률입니다.</div>
     </div>
+    <button class="dbar" id="dbar" type="button" aria-label="무승부 적중률 자세히 보기">
+      <span class="dbar-k"><i aria-hidden="true"></i>무승부 적중률</span>
+      <span class="dbar-v" id="dbaracc">–</span>
+      <span class="dbar-m" id="dbarm">–</span>
+      <span class="dbar-go" aria-hidden="true">›</span>
+    </button>
   </div>
 
   <div class="rulebar">
@@ -426,7 +480,7 @@
   <section id="sec-draws">
     <div class="shead"><h2>⚖️ 무승부 전용 분석</h2><div class="rule"></div><div class="meta" id="drawmeta"></div></div>
     <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률이 <b style="color:var(--text)">25% 이상</b>인 경기를 모두 올립니다(한쪽으로 크게 기우는 경기만 제외). 순서는 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 순입니다. 카드를 누르면 상세 분석이 열립니다.</p>
-    <div class="lgstats" id="drawsum"></div>
+    <div class="drawkpi" id="drawsum"></div>
     <div class="draws" id="draws"></div>
   </section>
 
@@ -457,9 +511,16 @@
   <div class="stamp" id="stamp">–</div>
   <div class="sheet" id="sheet" aria-hidden="true">
     <div class="sheet-bg" data-close></div>
-    <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="경기 상세 분석">
-      <button class="shx" id="sheetClose" aria-label="닫기">✕</button>
-      <div class="grab"></div>
+    <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" tabindex="-1" aria-label="경기 상세 분석">
+      <div class="shtop">
+        <div class="grab"></div>
+        <div class="shrow">
+          <button type="button" class="shback" id="sheetClose" aria-label="뒤로가기 — 상세 분석 닫기">
+            <span class="ar" aria-hidden="true">←</span><span>뒤로가기</span>
+          </button>
+          <span class="shrow-t">경기 상세 분석</span>
+        </div>
+      </div>
       <div id="sheetBody"></div>
     </div>
   </div>
@@ -522,6 +583,7 @@
   else note.push('실시간 픽은 결과가 나오면 자동 채점됩니다');
   if(D.window) note.push('구간 '+(D.window.label||'').replace(' KST',''));
   $('#boardnote').innerHTML = note.join(' · ');
+  renderDrawKpi();
 
   // tabs — 보기 전환(전체·추천픽·무승부·경기 결과) 한 줄 + 종목 필터(축구·농구·배구·야구) 한 줄
   const counts = {};
@@ -548,6 +610,13 @@
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.s===S.tab));
     render();
     if(modeOf(prev)!==modeOf(S.tab)) scrollToTopSection();
+  });
+
+  // 상단 무승부 KPI 바를 누르면 무승부 탭으로
+  const DBAR = document.getElementById('dbar');
+  if(DBAR) DBAR.addEventListener('click', ()=>{
+    const t = document.querySelector('.tab[data-s="draw"]');
+    if(t) t.click();
   });
 
   // 탭으로 보기가 바뀌면 바뀐 첫 섹션이 탭 바 바로 아래에 오도록 (아래로 내려가 있던 경우만)
@@ -711,7 +780,47 @@
     $('#drawmeta').textContent = list.length ? list.length+'경기 · 적합도 순' : '0경기';
   }
 
-  // 무승부 예측 적중률 — 누적 채점 결과·대기·초기 검증 참고
+  // 무승부 적중률 — 실시간 채점(draw_summary) + 초기 검증(draw_check)
+  function drawStats(){
+    const ds = (D.summary && D.summary.draw_summary) || {};
+    const ck = (D.summary && D.summary.draw_check) || null;
+    const picks = (D.draw_picks||[]).length;
+    const n = ds.n||0, w = ds.win||0;
+    return {
+      ds, ck, n, w, picks,
+      pend: ds.pending!=null ? ds.pending : picks,
+      acc: n ? (w/n*100) : null,
+      ckAcc: (ck && ck.n) ? ((ck.acc!=null ? ck.acc : (ck.win/ck.n))*100) : null
+    };
+  }
+
+  // 맨 위 스코어보드 아래 KPI 바 — 누르면 무승부 탭으로 이동
+  function renderDrawKpi(){
+    const v = document.getElementById('dbaracc'), m = document.getElementById('dbarm');
+    if(!v || !m) return;
+    const s = drawStats();
+    const useCheck = s.acc==null && s.ckAcc!=null;
+    const big = useCheck ? s.ckAcc : s.acc;
+    v.textContent = big!=null ? big.toFixed(1)+'%' : '–';
+    v.style.color = big!=null ? 'var(--amber)' : 'var(--dim)';
+    const live = s.n ? `실시간 ${s.w}적중/${s.n}판정` : `실시간 0판정 · ${s.pend}대기`;
+    const chk = s.ckAcc!=null ? `${useCheck?'최근7일 검증':'검증'} ${s.ck.win}/${s.ck.n}` : '';
+    m.innerHTML = chk ? `${live} · <b>${chk}</b>` : live;
+  }
+
+  // 채점 리포트에 함께 놓는 무승부 적중률 카드
+  function drawStatHTML(){
+    const s = drawStats();
+    return `<div class="lgstat" style="border-color:var(--line2);background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%)">
+      <div class="n" style="color:var(--amber)">무승부 적중률</div>
+      <div class="p num" style="color:var(--amber)">${s.acc!=null?s.acc.toFixed(1)+'%':'<span class="dashna">–</span>'}</div>
+      <div class="m">${s.n?`${s.w}적중 / ${s.n}판정`:`0판정 · ${s.pend}대기`}</div>
+      ${s.ckAcc!=null?`<div class="m" style="margin-top:3px">초기 검증 <b style="color:var(--text)">${s.ck.win}/${s.ck.n}</b> · ${s.ckAcc.toFixed(1)}%</div>`:''}
+      ${s.n?`<div class="meter"><i style="width:${Math.min(100,s.acc).toFixed(0)}%;background:var(--amber)"></i></div>`:''}
+    </div>`;
+  }
+
+  // 무승부 탭 맨 위 — 큰 2열 KPI 박스
   function renderDrawSummary(){
     const box = $('#drawsum'); if(!box) return;
     const ds = (D.summary && D.summary.draw_summary) || {};
@@ -720,6 +829,7 @@
     const n = ds.n||0, w = ds.win||0;
     const pend = ds.pending!=null ? ds.pending : picks;
     const acc = n ? (w/n*100).toFixed(1) : null;
+    const ckAcc = (ck && ck.n) ? ((ck.acc!=null ? ck.acc : (ck.win/ck.n))*100).toFixed(1) : null;
     const dm = s=> String(s||'').slice(5).replace('-','/');
     const recentTxt = (ds.recent||[]).slice(0,3).map(r=>
       `<span>${dm(r.date_kst)} ${esc(r.league)} ${esc(r.home_short||r.home)}–${esc(r.away_short||r.away)} <b>${esc(r.actual)}</b> ${r.result==='win'?'<i style="color:var(--lime);font-style:normal">적중</i>':'<i style="color:var(--dim);font-style:normal">무승부 아님</i>'}</span>`
@@ -728,22 +838,26 @@
       ? `최근 ${ck.days}일 종료 축구 가운데 무승부 확률 ${ck.min_prob!=null?Math.round(ck.min_prob*100):25}% 이상 ${ck.n}경기 → <b>${ck.win}/${ck.n} 실제 무승부</b> (${((ck.acc||0)*100).toFixed(0)}%)`
       : '초기 검증 표본이 아직 없습니다.';
     box.innerHTML = `
-      <div class="lgstat">
-        <div class="n">무승부 예측 적중률</div>
-        <div class="p num" style="color:var(--amber)">${acc!=null?acc+'%':'–'}</div>
-        <div class="m">${n ? `${w}적중 / ${n}판정` : `0판정 · ${pend}대기`}</div>
-        ${n?`<div class="meter"><i style="width:${Math.min(100,w/n*100).toFixed(0)}%;background:var(--amber)"></i></div>`:''}
+      <div class="dk-top">
+        <span class="t"><i></i>무승부 예측 승률</span>
+        <span class="m">축구 90분 정규시간 기준</span>
       </div>
-      <div class="lgstat">
-        <div class="n">오늘 무승부 후보</div>
-        <div class="p num">${picks}</div>
-        <div class="m">대기 ${pend}경기 · 끝나면 90분 기준 자동 채점</div>
+      <div class="dk-grid">
+        <div class="dk-cell">
+          <div class="n">실시간 무승부 승률</div>
+          <div class="p num">${acc!=null?acc+'<small>%</small>':'<span class="dashna" style="color:var(--dim)">–</span>'}</div>
+          <div class="m">${n ? `<b>${w}</b>적중 / <b>${n}</b>판정` : `0판정 · <b>${pend}</b>대기`}</div>
+        </div>
+        <div class="dk-cell">
+          <div class="n">최근 ${ck&&ck.days?ck.days:7}일 검증 승률</div>
+          <div class="p num">${ckAcc!=null?ckAcc+'<small>%</small>':'<span class="dashna" style="color:var(--dim)">–</span>'}</div>
+          <div class="m">${ckAcc!=null ? `<b>${ck.win}/${ck.n}</b> 실제 무승부` : '검증 표본 없음'}</div>
+        </div>
       </div>
-      <div class="lgstat" style="grid-column:1/-1">
-        <div class="n">초기 검증 참고 <span style="color:var(--dim)">· 경기 전 데이터로 다시 적합한 워크포워드</span></div>
-        <div class="m" style="margin-top:3px;line-height:1.6">${checkTxt}</div>
-        ${recentTxt?`<div class="m" style="margin-top:5px;line-height:1.7">최근 판정 ${recentTxt}</div>`:''}
-        <div class="m" style="margin-top:5px;opacity:.8">표본이 적어 적중률은 참고용입니다.</div>
+      <div class="dk-foot">
+        오늘 무승부 후보 <b>${picks}경기</b> · 대기 <b>${pend}경기</b> — 끝나면 90분 기준 자동 채점<br>
+        ${checkTxt}${recentTxt?`<br>최근 판정 ${recentTxt}`:''}
+        <br><span style="opacity:.75">표본이 적어 승률은 참고용입니다.</span>
       </div>`;
   }
 
@@ -854,6 +968,7 @@
       const head = `<div class="lgstats">
         <div class="lgstat"><div class="n">실시간 적중률</div><div class="p num">${n?((w/n)*100).toFixed(1)+'%':'–'}</div><div class="m">${w}적중 / ${n}판정</div></div>
         <div class="lgstat"><div class="n">추적 대기</div><div class="p num">${pend}</div><div class="m">결과 입력 전</div></div>
+        ${drawStatHTML()}
       </div>`;
       const bk = D.summary.odds_buckets || {};
       const lvB = bk.live || [], btB = bk.backtest || [];
@@ -891,7 +1006,7 @@
         <div class="p num">${b.acc!=null?(b.acc*100).toFixed(0)+'%':'–'}</div>
         <div class="m">${b.win}/${b.n}경기</div>
         <div class="meter"><i style="width:${(b.acc||0)*100}%"></i></div>
-      </div>`).join('')}</div>`;
+      </div>`).join('')}${drawStatHTML()}</div>`;
     const bk2 = D.summary.odds_buckets || {};
     const btB2 = bk2.backtest || [];
     const bucket2 = btB2.length ? `<div class="lgstats" style="margin-top:10px">
@@ -1186,9 +1301,7 @@
     SHEET.setAttribute('aria-hidden','false');
     document.documentElement.classList.add('lock');
     const card = document.getElementById('sheetCard');
-    if(card) card.scrollTop = 0;
-    const btn = document.getElementById('sheetClose');
-    if(btn) btn.focus({preventScroll:true});
+    if(card){ card.scrollTop = 0; card.focus({preventScroll:true}); }
   }
   function closeSheet(){
     SHEET.classList.remove('on');
