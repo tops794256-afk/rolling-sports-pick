@@ -79,6 +79,7 @@
   .tab .c{font-size:11px;opacity:.7;margin-left:4px}
   .tab.on{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
   .tab.on .c{opacity:.85}
+  .tabsep{flex:0 0 auto;align-self:stretch;width:1px;background:var(--line2);margin:5px 3px;border-radius:1px}
 
   /* ---------- section ---------- */
   section{margin:18px 0 0}
@@ -414,6 +415,7 @@
   <section id="sec-draws">
     <div class="shead"><h2>⚖️ 무승부 전용 분석</h2><div class="rule"></div><div class="meta" id="drawmeta"></div></div>
     <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 상위 5경기입니다. 카드를 누르면 상세 분석이 열립니다.</p>
+    <div class="lgstats" id="drawsum"></div>
     <div class="draws" id="draws"></div>
   </section>
 
@@ -459,13 +461,16 @@
   </div>
 </div>
 
-<script src="data.js?v=7253449e94"></script>
+<script src="data.js?v=7e8688f31b"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
   const $ = (s)=>document.querySelector(s);
-  const S = { sport:'all', report:'live' };
-  const SPORTS = [['all','전체'],['soccer','축구'],['basketball','농구'],['volleyball','배구'],['baseball','야구']];
+  const S = { tab:'all', report:'live' };
+  const SPORTS = [['soccer','축구'],['basketball','농구'],['volleyball','배구'],['baseball','야구']];
+  const SPORT_KEYS = SPORTS.map(([k])=>k);
+  const modeOf = (t)=> t==='draw' ? 'draw' : (t==='results' ? 'results' : 'sport');
+  const sportOf = (t)=> SPORT_KEYS.indexOf(t)>=0 ? t : 'all';
   const SPORT_KO = {soccer:'축구',basketball:'농구',volleyball:'배구',baseball:'야구'};
   const ICON = {soccer:'⚽',basketball:'🏀',volleyball:'🏐',baseball:'⚾'};
   const SPR = D && D.logos ? D.logos : {sprite:'logos/sprite.png', cell:64, cols:16, rows:12};
@@ -514,19 +519,58 @@
   if(D.window) note.push('구간 '+(D.window.label||'').replace(' KST',''));
   $('#boardnote').innerHTML = note.join(' · ');
 
-  // tabs
+  // tabs — 종목 필터 + 무승부·경기 결과 전용 보기
   const counts = {};
   (D.matches||[]).forEach(m=>{ counts[m.sport]=(counts[m.sport]||0)+1; });
-  $('#tabs').innerHTML = SPORTS.map(([k,label])=>{
-    const c = k==='all' ? (D.matches||[]).length : (counts[k]||0);
-    return `<button class="tab ${k===S.sport?'on':''}" data-s="${k}">${label}<span class="c">${c}</span></button>`;
-  }).join('');
+  const TABS = [
+    {k:'all', label:'전체', c:(D.matches||[]).length},
+    {k:'draw', label:'무승부', c:(D.draw_picks||[]).length},
+    {k:'results', label:'경기 결과', c:(D.recent_results||[]).length},
+    {sep:true}
+  ].concat(SPORTS.map(([k,label])=>({k, label, c:counts[k]||0})));
+  $('#tabs').innerHTML = TABS.map(t=> t.sep
+    ? '<span class="tabsep" aria-hidden="true"></span>'
+    : `<button class="tab ${t.k===S.tab?'on':''}" data-s="${t.k}">${t.label}<span class="c">${t.c}</span></button>`
+  ).join('');
   $('#tabs').addEventListener('click', e=>{
     const b = e.target.closest('.tab'); if(!b) return;
-    S.sport = b.dataset.s;
-    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.s===S.sport));
+    const prev = S.tab;
+    S.tab = b.dataset.s;
+    // 경기 결과 탭은 실제 채점 기록(초기 검증)이 있는 리포트를 먼저 보여줌
+    if(S.tab==='results' && S.report==='live' && !(D.live_report||[]).length){
+      S.report='bt';
+      document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on', x.dataset.t==='bt'));
+    }
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.s===S.tab));
     render();
+    if(modeOf(prev)!==modeOf(S.tab)) scrollToTopSection();
   });
+
+  // 탭으로 보기가 바뀌면 바뀐 첫 섹션이 탭 바 바로 아래에 오도록 (아래로 내려가 있던 경우만)
+  function scrollToTopSection(){
+    const bar = document.querySelector('.tabs-outer');
+    const bh = bar ? bar.getBoundingClientRect().height : 0;
+    for(const sel of ['#sec-picks','#sec-draws','#sec-results','#sec-games','#sec-report']){
+      const el = document.querySelector(sel);
+      if(!el || el.style.display==='none') continue;
+      const top = el.getBoundingClientRect().top + window.scrollY - bh - 4;
+      if(top < window.scrollY) window.scrollTo({top: Math.max(0, top)});
+      return;
+    }
+  }
+
+  // 어떤 탭에서 무엇을 보여줄지 — 무승부·경기 결과 탭은 해당 섹션만 전면에
+  function setSections(mode, sport){
+    const on = (sel, v)=>{ const el = document.querySelector(sel); if(el) el.style.display = v ? '' : 'none'; };
+    if(mode==='draw'){
+      on('#sec-picks',0); on('#sec-draws',1); on('#sec-results',0); on('#sec-games',0); on('#sec-report',0);
+    } else if(mode==='results'){
+      on('#sec-picks',0); on('#sec-draws',0); on('#sec-results',1); on('#sec-games',0); on('#sec-report',1);
+    } else {
+      on('#sec-picks',1); on('#sec-draws', sport==='all' || sport==='soccer');
+      on('#sec-results',1); on('#sec-games',1); on('#sec-report',1);
+    }
+  }
 
   function confDots(p){
     const n = p>=0.75?4 : p>=0.65?3 : p>=0.58?2 : 1;
@@ -655,26 +699,59 @@
   }
 
   function renderDraws(){
-    const sec = document.getElementById('sec-draws');
-    if(!sec) return;
     const list = D.draw_picks || [];
-    const visible = (S.sport==='all' || S.sport==='soccer');
-    sec.style.display = visible ? '' : 'none';
-    if(!visible) return;
     $('#draws').innerHTML = list.length ? list.map(drawCard).join('')
       : `<div class="empty">지금 구간에 무승부 후보로 올릴 축구 경기가 없습니다.<br>축구 일정이 잡히면 무승부 적합도 상위 5경기가 여기에 표시됩니다.</div>`;
     $('#drawmeta').textContent = list.length ? list.length+'경기 · 적합도 순' : '0경기';
   }
 
-  function renderResults(){
-    const list = (D.recent_results||[]).filter(r=> S.sport==='all' || r.sport===S.sport);
+  // 무승부 예측 적중률 — 누적 채점 결과·대기·초기 검증 참고
+  function renderDrawSummary(){
+    const box = $('#drawsum'); if(!box) return;
+    const ds = (D.summary && D.summary.draw_summary) || {};
+    const ck = (D.summary && D.summary.draw_check) || null;
+    const picks = (D.draw_picks||[]).length;
+    const n = ds.n||0, w = ds.win||0;
+    const pend = ds.pending!=null ? ds.pending : picks;
+    const acc = n ? (w/n*100).toFixed(1) : null;
+    const dm = s=> String(s||'').slice(5).replace('-','/');
+    const recentTxt = (ds.recent||[]).slice(0,3).map(r=>
+      `<span>${dm(r.date_kst)} ${esc(r.league)} ${esc(r.home_short||r.home)}–${esc(r.away_short||r.away)} <b>${esc(r.actual)}</b> ${r.result==='win'?'<i style="color:var(--lime);font-style:normal">적중</i>':'<i style="color:var(--dim);font-style:normal">무승부 아님</i>'}</span>`
+    ).join('');
+    const checkTxt = (ck && ck.n)
+      ? `최근 ${ck.days}일 종료 축구 ${ck.pool}경기 가운데 무승부 적합도 상위 ${ck.n}경기 → <b>${ck.win}/${ck.n} 실제 무승부</b> (${((ck.acc||0)*100).toFixed(0)}%)`
+      : '초기 검증 표본이 아직 없습니다.';
+    box.innerHTML = `
+      <div class="lgstat">
+        <div class="n">무승부 예측 적중률</div>
+        <div class="p num" style="color:var(--amber)">${acc!=null?acc+'%':'–'}</div>
+        <div class="m">${n ? `${w}적중 / ${n}판정` : `0판정 · ${pend}대기`}</div>
+        ${n?`<div class="meter"><i style="width:${Math.min(100,w/n*100).toFixed(0)}%;background:var(--amber)"></i></div>`:''}
+      </div>
+      <div class="lgstat">
+        <div class="n">오늘 무승부 후보</div>
+        <div class="p num">${picks}</div>
+        <div class="m">대기 ${pend}경기 · 끝나면 90분 기준 자동 채점</div>
+      </div>
+      <div class="lgstat" style="grid-column:1/-1">
+        <div class="n">초기 검증 참고 <span style="color:var(--dim)">· 경기 전 데이터로 다시 적합한 워크포워드</span></div>
+        <div class="m" style="margin-top:3px;line-height:1.6">${checkTxt}</div>
+        ${recentTxt?`<div class="m" style="margin-top:5px;line-height:1.7">최근 판정 ${recentTxt}</div>`:''}
+        <div class="m" style="margin-top:5px;opacity:.8">표본이 적어 적중률은 참고용입니다.</div>
+      </div>`;
+  }
+
+  function renderResults(mode){
+    const sport = sportOf(S.tab);
+    const all = (D.recent_results||[]).filter(r=> sport==='all' || r.sport===sport);
     const box = $('#results');
-    if(!list.length){
+    if(!all.length){
       box.innerHTML = `<div class="empty">최근 3일 안에 끝난 경기가 없습니다.<br>경기가 끝나면 스코어와 적중 여부가 여기에 쌓입니다.</div>`;
       $('#resmeta').textContent = '0경기';
       return;
     }
-    box.innerHTML = list.slice(0,12).map(r=>{
+    const list = mode==='results' ? all : all.slice(0,12);
+    box.innerHTML = list.map(r=>{
       const t = new Date(r.start_kst);
       const when = `${t.getMonth()+1}/${t.getDate()} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
       const hs = r.home_score, as = r.away_score;
@@ -706,12 +783,14 @@
         ${verdict}
       </article>`;
     }).join('');
-    $('#resmeta').textContent = list.length+'경기'+(list.length>12?' · 최근 12건':'');
+    $('#resmeta').textContent = all.length+'경기'+(list.length<all.length?' · 최근 '+list.length+'건':'');
   }
 
   function render(){
-    const list = (D.matches||[]).filter(m=> S.sport==='all' || m.sport===S.sport);
-    const picks = (D.main_picks||[]).filter(p=> S.sport==='all' || p.sport===S.sport);
+    const mode = modeOf(S.tab);
+    const sport = sportOf(S.tab);
+    const list = (D.matches||[]).filter(m=> sport==='all' || m.sport===sport);
+    const picks = (D.main_picks||[]).filter(p=> sport==='all' || p.sport===sport);
     $('#picks').innerHTML = picks.length ? picks.map(pickCard).join('')
       : `<div class="empty">이 종목의 추천 픽이 없습니다.<br>오늘 일정이 없거나 기준(확률·표본)을 넘는 경기가 없습니다.</div>`;
     $('#pickmeta').textContent = picks.length+'건';
@@ -736,6 +815,7 @@
     }).join('') : `<div class="empty">${emptyForSport()}</div>`;
 
     renderDraws();
+    renderDrawSummary();
     document.querySelectorAll('[data-key]').forEach(el=>{
       const go = ()=> openSheet(el.dataset.key);
       el.addEventListener('click', go);
@@ -743,20 +823,23 @@
         if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); go(); }
       });
     });
-    renderResults();
+    renderResults(mode);
     renderReport();
+    setSections(mode, sport);
   }
 
   function emptyForSport(){
-    const ls = (D.summary.leagues||[]).filter(l=> S.sport==='all' || l.sport===S.sport);
+    const sport = sportOf(S.tab);
+    const ls = (D.summary.leagues||[]).filter(l=> sport==='all' || l.sport===sport);
     const off = ls.filter(l=> (l.window_games||0)===0);
-    if(S.sport==='all' || !off.length) return '표시할 예정 경기가 없습니다.';
+    if(sport==='all' || !off.length) return '표시할 예정 경기가 없습니다.';
     return off.map(l=>`${esc(l.name||l.league)} — ${esc(l.status)}`).join('<br>') + '<br><span style="opacity:.7">다른 종목 탭에서 예정 경기를 볼 수 있습니다.</span>';
   }
 
   function renderReport(){
-    const liveList = (D.live_report||[]).filter(p=> S.sport==='all' || p.sport===S.sport);
-    const btr = ((D.backtest&&D.backtest.rows)||[]).filter(r=> S.sport==='all' || r.sport===S.sport);
+    const sport = sportOf(S.tab);
+    const liveList = (D.live_report||[]).filter(p=> sport==='all' || p.sport===sport);
+    const btr = ((D.backtest&&D.backtest.rows)||[]).filter(r=> sport==='all' || r.sport===sport);
     const box = $('#report');
 
     if(S.report==='live'){
@@ -796,7 +879,7 @@
     }
 
     const btS = D.summary.backtest||{};
-    const leagues = btS.by_league ? Object.values(btS.by_league).filter(b=> S.sport==='all'||b.sport===S.sport) : [];
+    const leagues = btS.by_league ? Object.values(btS.by_league).filter(b=> sport==='all'||b.sport===sport) : [];
     const stats = `<div class="lgstats">${leagues.map(b=>`
       <div class="lgstat"><div class="n">${esc(b.league)}</div>
         <div class="p num">${b.acc!=null?(b.acc*100).toFixed(0)+'%':'–'}</div>
