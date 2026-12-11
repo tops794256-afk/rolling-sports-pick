@@ -496,6 +496,7 @@
   }
 
   function selText(p){
+    if(p.market==='핸디캡' || p.market==='세트 핸디캡') return p.pick || '–';
     if(p.selection==='home' && p.home) return p.home+' 승';
     if(p.selection==='away' && p.away) return p.away+' 승';
     if(p.selection==='draw') return '무승부';
@@ -823,9 +824,10 @@
     if(m.sport==='soccer'){
       const H = md.handicap || {};
       const fair = -Math.round((md.lam_home||0)-(md.lam_away||0));
+      const hEntry = (val)=>{ const k = Object.keys(H).find(x=>Math.abs(Number(x)-val)<1e-6); return k?H[k]:{}; };
       const keys = Object.keys(H).map(Number).sort((a,b)=>Math.abs(a-fair)-Math.abs(b-fair)).slice(0,2);
       hcp = keys.map(k=>{
-        const n = H[String(k)] || {};
+        const n = hEntry(k);
         return `<div><span class="mk-l">핸디캡 ${k>0?'+':''}${k.toFixed(1)}</span><span class="mk-v">홈 <b>${((n.home||0)*100).toFixed(1)}%</b> · 원정 <b>${((n.away||0)*100).toFixed(1)}%</b> · 무효 ${((n.push||0)*100).toFixed(1)}%</span></div>`;
       }).join('');
     } else if(m.sport==='volleyball'){
