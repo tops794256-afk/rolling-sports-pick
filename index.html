@@ -154,6 +154,38 @@
   .conf i{width:9px;height:4px;border-radius:2px;background:var(--line2)}
   .conf i.on{background:var(--lime)}
 
+  /* ---------- draw-only section ---------- */
+  .draws{display:grid;gap:10px}
+  @media(min-width:720px){.draws{grid-template-columns:1fr 1fr}}
+  .dcase{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);
+    padding:12px 13px 11px 15px;overflow:hidden}
+  .dcase::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+    background:linear-gradient(180deg,var(--amber),rgba(255,198,92,.22))}
+  .dcase:active{background:var(--panel2)}
+  .dcase-h{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+  .drank{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:700;color:var(--lime-ink);
+    background:var(--amber);border-radius:6px;padding:1px 6px;letter-spacing:.03em}
+  .dcase-h .time{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--text)}
+  .dcase-m{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:15.5px;font-weight:700;
+    margin:9px 0;line-height:1.3;letter-spacing:-.01em}
+  .dcase-m .tm{display:inline-flex;align-items:center;gap:7px;min-width:0}
+  .dcase-m .tm .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
+  .dcase-m .vs{color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.06em}
+  .drow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:stretch}
+  .dprob{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:6px 10px;min-width:84px}
+  .dprob .k{font-size:9.5px;letter-spacing:.06em;color:var(--dim);font-weight:700;white-space:nowrap}
+  .dprob .v{font-family:"Barlow Condensed",sans-serif;font-size:29px;font-weight:600;color:var(--amber);
+    line-height:1;margin-top:3px;font-variant-numeric:tabular-nums}
+  .dprob .v small{font-size:13px}
+  .dmeta{min-width:0;display:grid;gap:4px;align-content:center;font-size:11.4px;color:var(--muted);line-height:1.45}
+  .dmeta b{color:var(--text);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .dmeta .edge{color:var(--teal);font-weight:700}
+  .dmeta .neg{color:var(--red);font-weight:700}
+  .dcase .reasons{margin-top:9px}
+  .dcase-f{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);
+    font-size:10.5px;color:var(--dim)}
+
   /* ---------- games table ---------- */
   .lgblock{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px;background:var(--panel)}
   .lgh{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);
@@ -379,6 +411,12 @@
     <div class="picks" id="picks"></div>
   </section>
 
+  <section id="sec-draws">
+    <div class="shead"><h2>⚖️ 무승부 전용 분석</h2><div class="rule"></div><div class="meta" id="drawmeta"></div></div>
+    <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 상위 5경기입니다. 카드를 누르면 상세 분석이 열립니다.</p>
+    <div class="draws" id="draws"></div>
+  </section>
+
   <section id="sec-results">
     <div class="shead"><h2>지난 경기 결과</h2><div class="rule"></div><div class="meta" id="resmeta"></div></div>
     <p class="sdesc">끝난 경기의 실제 스코어와 그 경기 예측의 적중 여부입니다. 축구는 90분 정규시간 스코어.</p>
@@ -583,6 +621,51 @@
     </div>`;
   }
 
+  function drawCard(d, i){
+    const t = new Date(d.start_kst);
+    const hh = pad2(t.getHours()), mm = pad2(t.getMinutes());
+    const dd = `${t.getMonth()+1}/${t.getDate()}`;
+    const wd = '일월화수목금토'[t.getDay()];
+    const odds = d.market_odds!=null
+      ? `<div>시장 배당 <b>${money(d.market_odds)}</b> · 공정 <b>${money(d.fair_odds)}</b>` +
+        (d.edge!=null ? ` <span class="${d.edge>=0?'edge':'neg'}">가치 ${d.edge>=0?'+':''}${(d.edge*100).toFixed(1)}%p</span>` : '') + `</div>`
+      : `<div>모델 공정배당 <b>${money(d.fair_odds)}</b> <span style="opacity:.65">· 이 리그는 공개 배당 없음</span></div>`;
+    const sc = (d.lam_home!=null && d.lam_away!=null)
+      ? `<div>예상 스코어 <b>${esc(d.expected_score||'–')}</b>` +
+        (d.expected_score_prob!=null ? ` <span style="opacity:.7">(${(d.expected_score_prob*100).toFixed(1)}%)</span>` : '') +
+        ` · 기대득점 <b>${d.lam_home} : ${d.lam_away}</b></div>` : '';
+    const dr = (d.home_draws!=null || d.away_draws!=null)
+      ? `<div>최근 10경기 무승부 <b>${d.home_draws!=null?d.home_draws+'회':'–'}</b> · <b>${d.away_draws!=null?d.away_draws+'회':'–'}</b></div>` : '';
+    const open = d.has_detail !== false;
+    return `<article class="dcase"${open?` data-key="${d.game_key}" role="button" tabindex="0"`:''}>
+      <div class="dcase-h">
+        <span class="drank num">#${d.rank}</span>
+        <span class="chip">${ICON.soccer} ${esc(d.league)}</span>
+        <span class="time mono">${dd}(${wd}) ${hh}:${mm}</span>
+      </div>
+      <div class="dcase-m">${teamLine(d.home, d.home_logo, 26)}<span class="vs">vs</span>${teamLine(d.away, d.away_logo, 26)}</div>
+      <div class="drow">
+        <div class="dprob"><span class="k">무승부 확률</span><span class="v num">${pct(d.draw_prob)}<small>%</small></span></div>
+        <div class="dmeta">${odds}${sc}${dr}</div>
+      </div>
+      <ul class="reasons">${(d.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+      <div class="dcase-f">적합도 ${d.fit_score!=null?Number(d.fit_score).toFixed(1):'–'} · 표본 ${d.sample!=null?d.sample+'경기':'–'}
+        ${open?'<span class="dtap" style="margin-left:auto">상세 분석 ›</span>':''}</div>
+    </article>`;
+  }
+
+  function renderDraws(){
+    const sec = document.getElementById('sec-draws');
+    if(!sec) return;
+    const list = D.draw_picks || [];
+    const visible = (S.sport==='all' || S.sport==='soccer');
+    sec.style.display = visible ? '' : 'none';
+    if(!visible) return;
+    $('#draws').innerHTML = list.length ? list.map(drawCard).join('')
+      : `<div class="empty">지금 구간에 무승부 후보로 올릴 축구 경기가 없습니다.<br>축구 일정이 잡히면 무승부 적합도 상위 5경기가 여기에 표시됩니다.</div>`;
+    $('#drawmeta').textContent = list.length ? list.length+'경기 · 적합도 순' : '0경기';
+  }
+
   function renderResults(){
     const list = (D.recent_results||[]).filter(r=> S.sport==='all' || r.sport===S.sport);
     const box = $('#results');
@@ -652,6 +735,7 @@
       </div>`;
     }).join('') : `<div class="empty">${emptyForSport()}</div>`;
 
+    renderDraws();
     document.querySelectorAll('[data-key]').forEach(el=>{
       const go = ()=> openSheet(el.dataset.key);
       el.addEventListener('click', go);
