@@ -217,6 +217,96 @@
   .meter{height:4px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
   .meter i{display:block;height:100%;background:var(--lime)}
 
+  /* ---------- detail sheet ---------- */
+  html.lock{overflow:hidden}
+  .pick,.g{cursor:pointer}
+  .pick:active{background:var(--panel2)}
+  .g .det{display:none!important}
+  .sheet{position:fixed;inset:0;z-index:90;display:none}
+  .sheet.on{display:block}
+  .sheet-bg{position:absolute;inset:0;background:rgba(3,7,5,.66);opacity:0;transition:opacity .18s;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .sheet.on .sheet-bg{opacity:1}
+  .sheet-card{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--line2);border-bottom:0;
+    border-radius:22px 22px 0 0;padding:6px 16px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -18px 50px rgba(0,0,0,.5);transform:translateY(16px);opacity:0;
+    transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+  .sheet.on .sheet-card{transform:none;opacity:1}
+  @media(min-width:760px){
+    .sheet-card{left:50%;right:auto;bottom:auto;top:50%;width:580px;max-height:86vh;
+      transform:translate(-50%,-46%);border-radius:20px;border-bottom:1px solid var(--line2);padding-bottom:20px}
+    .sheet.on .sheet-card{transform:translate(-50%,-50%)}
+  }
+  .grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:7px auto 4px}
+  .shx{position:absolute;top:8px;right:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel2);color:var(--muted);font-size:14px;line-height:1;cursor:pointer;font-family:inherit;z-index:2}
+  .dtop{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding-right:34px;flex-wrap:wrap}
+  .dtop .dchip{border:1px solid var(--line2);border-radius:999px;padding:2px 8px;font-size:10.5px}
+  .dtop .dtime{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--text)}
+  .dmatch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px;font-weight:800;
+    letter-spacing:-.02em;margin:9px 0 3px;line-height:1.25}
+  .dmatch .vs{font-size:11px;color:var(--dim);font-weight:500;letter-spacing:.06em}
+  .dsub{font-size:11px;color:var(--dim);line-height:1.45}
+  .dpick{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:var(--panel2);
+    border:1px solid var(--line);border-left:2px solid var(--lime);border-radius:11px}
+  .dpick .k{font-size:10px;letter-spacing:.1em;color:var(--dim);font-weight:700;display:block}
+  .dpick .v{font-size:16px;font-weight:800;margin-top:2px}
+  .dpick .p{margin-left:auto;font-family:"Barlow Condensed",sans-serif;font-size:31px;font-weight:600;
+    color:var(--lime);line-height:.9;white-space:nowrap}
+  .dpick .p small{font-size:14px}
+  .dbadges{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}
+  .dbadges b{color:var(--text);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .dbadges .edge{color:var(--teal);font-weight:700}
+  .dsec{margin-top:16px}
+  .dsec h3{margin:0 0 8px;font-size:11.5px;letter-spacing:.14em;color:var(--muted);font-weight:800;
+    display:flex;align-items:center;gap:8px}
+  .dsec h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .dgrid>div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+  .dgrid dt{font-size:9.5px;color:var(--dim);letter-spacing:.05em}
+  .dgrid dd{margin:2px 0 0;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dtab{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+  .dtab th,.dtab td{padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:right}
+  .dtab th{font-size:9.5px;color:var(--dim);font-weight:700;letter-spacing:.03em;text-align:left;width:37%}
+  .dtab thead th{text-align:right;color:var(--muted);font-size:10px;padding-bottom:4px}
+  .dtab thead th:first-child{text-align:left}
+  .dtab tbody th{font-weight:600;color:var(--muted)}
+  .dtab tr:last-child td,.dtab tr:last-child th{border-bottom:0}
+  .dtab td{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;color:var(--text)}
+  .dtab td.na{color:var(--dim)}
+  .dtab .tname{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-weight:700;font-size:11px;
+    font-family:inherit;white-space:nowrap;overflow:hidden}
+  .dtab .tname span.nm{overflow:hidden;text-overflow:ellipsis}
+  .fm{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center;border-radius:5px;
+    font-size:9.5px;font-weight:800;margin-right:2px;font-family:inherit}
+  .fm.w{background:rgba(200,242,60,.16);color:var(--lime)}
+  .fm.l{background:rgba(255,111,94,.14);color:var(--red)}
+  .fm.d{background:var(--panel2);color:var(--dim);border:1px solid var(--line2)}
+  @media (prefers-color-scheme: light){ .fm.w{background:rgba(110,150,0,.14)} }
+  .odtab th{width:27%}
+  .odtab td{font-size:10.5px;padding:5px 2px}
+  .odtab td i{font-style:normal;display:block;font-size:9.3px;color:var(--dim)}
+  .mkt{display:grid;gap:5px}
+  .mkt>div{display:flex;gap:8px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;font-size:11px}
+  .mkt .mk-l{color:var(--dim);font-weight:700;white-space:nowrap;font-size:10.5px}
+  .mkt .mk-v{color:var(--muted);margin-left:auto;text-align:right;line-height:1.45}
+  .mkt .mk-v b{color:var(--text);font-family:"JetBrains Mono",monospace;font-weight:500}
+  .h2h{display:grid;gap:4px;font-size:11px;color:var(--muted)}
+  .h2h div{display:flex;gap:8px;padding:5px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+  .h2h span.d{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--dim)}
+  .dbox{border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:7px;background:var(--panel2)}
+  .dbox.basis{border-left:2px solid var(--lime)}
+  .dbox.risk{border-left:2px solid var(--red)}
+  .dbox .h{font-size:10.5px;font-weight:800;letter-spacing:.08em;margin-bottom:5px}
+  .dbox.basis .h{color:var(--lime)}
+  .dbox.risk .h{color:var(--red)}
+  .dbox ul{margin:0;padding:0 0 0 12px;display:grid;gap:4px}
+  .dbox li{font-size:11.5px;color:var(--muted);line-height:1.55}
+  .dnote{font-size:10.5px;color:var(--dim);line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .dtap{color:var(--teal);font-weight:700}
+
   /* ---------- footer ---------- */
   .notes{margin:22px 0 0;font-size:11px;color:var(--dim);line-height:1.65}
   .notes li{margin-bottom:5px}
@@ -297,7 +387,7 @@
 
   <section id="sec-games">
     <div class="shead"><h2>전체 분석 경기</h2><div class="rule"></div><div class="meta" id="gmeta"></div></div>
-    <p class="sdesc">경기를 누르면 예상 스코어·기대득점·시장 배당 비교가 열립니다.</p>
+    <p class="sdesc">경기를 누르면 배당 분석·최근 10경기·피로도/원정 이동·선택 근거까지 상세 분석이 열립니다.</p>
     <div class="lgstrip" id="lgstrip"></div>
     <div id="games"></div>
   </section>
@@ -321,6 +411,14 @@
   </div>
 
   <div class="stamp" id="stamp">–</div>
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-bg" data-close></div>
+    <div class="sheet-card" id="sheetCard" role="dialog" aria-modal="true" aria-label="경기 상세 분석">
+      <button class="shx" id="sheetClose" aria-label="닫기">✕</button>
+      <div class="grab"></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
 </div>
 
 <script src="data.js"></script>
@@ -413,10 +511,11 @@
     const oddsTxt = p.market_odds!=null
       ? `<span><b>${money(p.market_odds)}</b> 시장배당</span>` + (p.edge!=null ? `<span class="edge">엣지 +${(p.edge*100).toFixed(1)}%p</span>` : '') + `<span>공정 <b>${money(p.fair_odds)}</b></span>`
       : `<span><b>${money(p.fair_odds)}</b> 모델 공정배당</span><span style="opacity:.65">시장 배당 없음</span>`;
-    return `<article class="pick ${i===0?'top':''}">
+    return `<article class="pick ${i===0?'top':''}" data-key="${p.game_key}" role="button" tabindex="0">
       <div class="pick-h">
         <span class="rank num">#${i+1}</span>
         <span class="chip">${ICON[p.sport]||''} ${p.league}</span>
+        <span class="chip">${esc(p.market||'')}</span>
         <span class="time mono">${dd} ${hh}:${mm}</span>
       </div>
       <div class="match">${teamLine(p.home, p.home_logo)}<span class="vs">vs</span>${teamLine(p.away, p.away_logo)}</div>
@@ -433,6 +532,7 @@
       <div class="pick-f">
         ${confDots(p.prob)} 신뢰도
         <span>표본 ${p.sample!=null?p.sample:'–'}</span>
+        <span class="dtap">상세 분석 ›</span>
         <span class="score">${esc(p.date_kst||'')}</span>
       </div>
     </article>`;
@@ -551,8 +651,12 @@
       </div>`;
     }).join('') : `<div class="empty">${emptyForSport()}</div>`;
 
-    document.querySelectorAll('.g').forEach(row=>{
-      row.addEventListener('click', ()=> row.classList.toggle('open'));
+    document.querySelectorAll('[data-key]').forEach(el=>{
+      const go = ()=> openSheet(el.dataset.key);
+      el.addEventListener('click', go);
+      el.addEventListener('keydown', (ev)=>{
+        if(ev.key==='Enter' || ev.key===' '){ ev.preventDefault(); go(); }
+      });
     });
     renderResults();
     renderReport();
@@ -577,11 +681,23 @@
         <div class="lgstat"><div class="n">실시간 적중률</div><div class="p num">${n?((w/n)*100).toFixed(1)+'%':'–'}</div><div class="m">${w}적중 / ${n}판정</div></div>
         <div class="lgstat"><div class="n">추적 대기</div><div class="p num">${pend}</div><div class="m">결과 입력 전</div></div>
       </div>`;
+      const bk = D.summary.odds_buckets || {};
+      const lvB = bk.live || [], btB = bk.backtest || [];
+      const bucketHTML = (lvB.length||btB.length) ? `<div class="lgstats" style="margin-top:10px">
+        <div class="lgstat" style="grid-column:1/-1">
+          <div class="n">배당 구간별 적중률 <span style="color:var(--dim)">· 공정배당(1/모델확률) 기준</span></div>
+          <table class="dtab" style="margin-top:6px"><thead><tr><th>구간</th><th>실시간 픽</th><th>초기 검증</th></tr></thead><tbody>
+          ${lvB.map((r,i)=>{ const b = btB[i] || {};
+            const cell = (x)=> (x && x.n) ? `${x.win}/${x.n} <i style="color:var(--lime);font-style:normal">${(x.acc*100).toFixed(0)}%</i>` : '<span style="color:var(--dim)">–</span>';
+            return `<tr><th>${r.label}</th><td>${cell(r)}</td><td>${cell(b)}</td></tr>`;
+          }).join('')}
+          </tbody></table>
+        </div></div>` : '';
       if(!liveList.length){
-        box.innerHTML = head + `<div class="empty">아직 결과가 나온 실시간 픽이 없습니다.<br>
+        box.innerHTML = head + bucketHTML + `<div class="empty">아직 결과가 나온 실시간 픽이 없습니다.<br>
           위의 오늘의 메인 픽은 발행 즉시 기록되고, 경기가 끝나면 다음 실행에서 자동 채점됩니다.</div>`;
       } else {
-        box.innerHTML = head + liveList.map(p=>{
+        box.innerHTML = head + bucketHTML + liveList.map(p=>{
           const cls = p.result==='win'?'win':p.result==='lose'?'lose':p.result==='push'?'push':'wait';
           const label = p.result==='win'?'✓ 적중':p.result==='lose'?'✕ 미적중':p.result==='push'?'– 무효':'대기';
           return `<div class="rrow"><div>
@@ -602,10 +718,19 @@
         <div class="m">${b.win}/${b.n}경기</div>
         <div class="meter"><i style="width:${(b.acc||0)*100}%"></i></div>
       </div>`).join('')}</div>`;
+    const bk2 = D.summary.odds_buckets || {};
+    const btB2 = bk2.backtest || [];
+    const bucket2 = btB2.length ? `<div class="lgstats" style="margin-top:10px">
+        <div class="lgstat" style="grid-column:1/-1">
+          <div class="n">배당 구간별 적중률 <span style="color:var(--dim)">· 워크포워드 검증</span></div>
+          <table class="dtab" style="margin-top:6px"><thead><tr><th>구간</th><th>표본</th><th>적중률</th></tr></thead><tbody>
+          ${btB2.map(r=>`<tr><th>${r.label}</th><td>${r.n?r.win+'/'+r.n:'<span style="color:var(--dim)">–</span>'}</td><td>${r.n?(r.acc*100).toFixed(0)+'%':'<span style="color:var(--dim)">–</span>'}</td></tr>`).join('')}
+          </tbody></table>
+        </div></div>` : '';
     if(!btr.length){
-      box.innerHTML = stats + `<div class="empty">검증 표본이 없습니다.</div>`;
+      box.innerHTML = stats + bucket2 + `<div class="empty">검증 표본이 없습니다.</div>`;
     } else {
-      box.innerHTML = stats + btr.map(r=>{
+      box.innerHTML = stats + bucket2 + btr.map(r=>{
         const cls = r.result==='win'?'win':'lose';
         return `<div class="rrow"><div>
           <div class="l1">${mk(r.home_logo,18)}${mk(r.away_logo,18)}<span class="tx">${esc(r.match||r.game_key)}</span></div>
@@ -615,6 +740,290 @@
     }
     $('#rmeta').textContent = (btS.n||0)+'경기 · 경기 전 데이터로 재적합';
   }
+
+
+  // ---------- 상세 분석 시트 (경기 카드·경기 행 클릭) ----------
+  const MATCHES = {};
+  (D.matches||[]).forEach(m=>{ MATCHES[m.game_key] = m; });
+  const PICK_BY_GAME = {};
+  (D.main_picks||[]).forEach(p=>{ PICK_BY_GAME[p.game_key] = p; });
+  const SHEET = document.getElementById('sheet');
+  const SHEET_BODY = document.getElementById('sheetBody');
+  let sheetReturn = null;
+
+  const f1 = (v)=> v==null ? null : (Math.round(v*10)/10).toFixed(1);
+  const f2 = (v)=> v==null ? null : Number(v).toFixed(2);
+  const sign1 = (v)=> v==null ? null : (v>0?'+':'')+(Math.round(v*10)/10).toFixed(1);
+  const prob1 = (v)=> v==null ? null : (v*100).toFixed(1)+'%';
+  const dec2 = (v)=> v==null ? null : Number(v).toFixed(2);
+  const tdCell = (v, cls)=> (v==null || v==='') ? `<td class="na">–</td>` : `<td class="${cls||''}">${v}</td>`;
+  const formChips = (form)=> (form&&form.length)
+    ? form.map(f=>`<i class="fm ${f==='승'?'w':(f==='패'?'l':'d')}">${f}</i>`).join('') : null;
+
+  function modelTop(m){
+    const md = m.model || {};
+    if(m.sport==='soccer'){
+      const arr = [['home', md.home_win, '홈 승'], ['draw', md.draw, '무승부'], ['away', md.away_win, '원정 승']];
+      arr.sort((a,b)=>(b[1]||0)-(a[1]||0));
+      return {selection:arr[0][0], market:'1X2', pick:arr[0][2], prob:arr[0][1], line:null};
+    }
+    const h = md.home_win || 0, a = md.away_win || 0;
+    return {selection: h>=a ? 'home':'away', market:'승패', pick: h>=a?'홈 승':'원정 승',
+            prob: h>=a?h:a, line:null};
+  }
+
+  function oddsSection(m, top){
+    const md = m.model || {}, mkt = m.market || {};
+    const hasMarket = !!(mkt['1x2'] || mkt.total);
+    const rows = [];
+    const mCell = (dec, fair)=> dec==null
+      ? '<td class="na">미연동</td>'
+      : `<td>${dec2(dec)}<i>${fair!=null?(fair*100).toFixed(1)+'%':''}</i></td>`;
+    const pCell = (v)=> v==null ? '<td class="na">–</td>' : `<td>${(v*100).toFixed(1)}%</td>`;
+    const eCell = (e)=> (e==null) ? '<td class="na">–</td>'
+      : `<td style="color:${e>0?'var(--teal)':'var(--red)'};font-weight:700">${e>0?'+':''}${(e*100).toFixed(1)}p</td>`;
+    const fCell = (v)=> v==null ? '<td class="na">–</td>' : `<td>${(1/v).toFixed(2)}</td>`;
+
+    if(m.sport==='soccer'){
+      const one = mkt['1x2'] || {};
+      [['home','홈 승',md.home_win],['draw','무승부',md.draw],['away','원정 승',md.away_win]].forEach(([s,label,p])=>{
+        const o = one[s] || {};
+        rows.push(`<tr><th>${label}</th>${mCell(o.decimal,o.fair)}${pCell(p)}${eCell((o.fair!=null&&p!=null)?p-o.fair:null)}${fCell(p)}</tr>`);
+      });
+      const tot = mkt.total || {};
+      let line = tot.line!=null ? tot.line : 2.5, key = String(line);
+      if(md.totals && !(key in md.totals)){
+        const ks = Object.keys(md.totals);
+        if(ks.length){ key = ks.sort((a,b)=>Math.abs(Number(a)-line)-Math.abs(Number(b)-line))[0]; line = Number(key); }
+      }
+      const tp = md.totals ? md.totals[key] : null;
+      if(tp){
+        rows.push(`<tr><th>오버 ${line}</th>${mCell(tot.over&&tot.over.decimal, tot.over&&tot.over.fair)}${pCell(tp[0])}${eCell((tot.over&&tot.over.fair!=null)?tp[0]-tot.over.fair:null)}${fCell(tp[0])}</tr>`);
+        rows.push(`<tr><th>언더 ${line}</th>${mCell(tot.under&&tot.under.decimal, tot.under&&tot.under.fair)}${pCell(tp[1])}${eCell((tot.under&&tot.under.fair!=null)?tp[1]-tot.under.fair:null)}${fCell(tp[1])}</tr>`);
+      }
+    } else if(m.sport==='volleyball'){
+      rows.push(`<tr><th>홈 승</th>${mCell(null,null)}${pCell(md.home_win)}${eCell(null)}${fCell(md.home_win)}</tr>`);
+      rows.push(`<tr><th>원정 승</th>${mCell(null,null)}${pCell(md.away_win)}${eCell(null)}${fCell(md.away_win)}</tr>`);
+      const st = md.set_totals || {};
+      Object.keys(st).forEach(l=>{
+        rows.push(`<tr><th>세트 오버 ${l}</th>${mCell(null,null)}${pCell(st[l][0])}${eCell(null)}${fCell(st[l][0])}</tr>`);
+        rows.push(`<tr><th>세트 언더 ${l}</th>${mCell(null,null)}${pCell(st[l][1])}${eCell(null)}${fCell(st[l][1])}</tr>`);
+      });
+    } else {
+      rows.push(`<tr><th>홈 승</th>${mCell(null,null)}${pCell(md.home_win)}${eCell(null)}${fCell(md.home_win)}</tr>`);
+      rows.push(`<tr><th>원정 승</th>${mCell(null,null)}${pCell(md.away_win)}${eCell(null)}${fCell(md.away_win)}</tr>`);
+      if(md.ou_line!=null){
+        rows.push(`<tr><th>오버 ${md.ou_line}</th>${mCell(null,null)}${pCell(md.over)}${eCell(null)}${fCell(md.over)}</tr>`);
+        rows.push(`<tr><th>언더 ${md.ou_line}</th>${mCell(null,null)}${pCell(md.under)}${eCell(null)}${fCell(md.under)}</tr>`);
+      }
+    }
+
+    // 핸디캡 라인 (시장 라인이 없으면 모델 기준선)
+    let hcp = '';
+    if(m.sport==='soccer'){
+      const H = md.handicap || {};
+      const fair = -Math.round((md.lam_home||0)-(md.lam_away||0));
+      const keys = Object.keys(H).map(Number).sort((a,b)=>Math.abs(a-fair)-Math.abs(b-fair)).slice(0,2);
+      hcp = keys.map(k=>{
+        const n = H[String(k)] || {};
+        return `<div><span class="mk-l">핸디캡 ${k>0?'+':''}${k.toFixed(1)}</span><span class="mk-v">홈 <b>${((n.home||0)*100).toFixed(1)}%</b> · 원정 <b>${((n.away||0)*100).toFixed(1)}%</b> · 무효 ${((n.push||0)*100).toFixed(1)}%</span></div>`;
+      }).join('');
+    } else if(m.sport==='volleyball'){
+      const S = md.set_handicap || {};
+      hcp = ['-1.5','1.5'].filter(k=>(k in S)).map(k=>{
+        const p = S[k] || 0;
+        const homeLine = Number(k);
+        return `<div><span class="mk-l">세트 핸디캡 ${homeLine>0?'+':''}${homeLine.toFixed(1)}</span><span class="mk-v">홈 ${homeLine>0?'+':''}${homeLine.toFixed(1)} <b>${(p*100).toFixed(1)}%</b> · 원정 ${homeLine>0?'-':'+'}${Math.abs(homeLine).toFixed(1)} <b>${((1-p)*100).toFixed(1)}%</b></span></div>`;
+      }).join('');
+    } else if(md.spread!=null){
+      hcp = `<div><span class="mk-l">핸디캡 ${md.spread>0?'+':''}${md.spread}</span><span class="mk-v">홈 <b>${((md.cover_home||0)*100).toFixed(1)}%</b> · 원정 <b>${((md.cover_away||0)*100).toFixed(1)}%</b></span></div>`;
+    }
+
+    let basis = '';
+    if(m.sport==='soccer'){
+      basis = `산출 근거: 기대득점 ${esc(m.home)} ${md.lam_home} : ${esc(m.away)} ${md.lam_away} · 포아송 스코어 그리드(합 ${md.expected_goals}골)에서 1X2·O/U·핸디캡 계산`;
+    } else if(m.sport==='volleyball'){
+      basis = `산출 근거: 세트 승률 ${md.p_set} · 세트 스코어 분포(3-0~2-3)에서 승패·세트 O/U·세트 핸디캡 계산`;
+    } else if(m.sport==='baseball'){
+      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin} 정규분포`;
+    } else {
+      basis = `산출 근거: 예상 스코어 ${md.pred_home}-${md.pred_away} · 마진 ${md.pred_margin>0?'+':''}${md.pred_margin} · 총점 ${md.pred_total} · 마진 표준편차 ${md.sigma_margin}의 정규분포로 승패·핸디캡·O/U 계산`;
+    }
+
+    return `<div class="dsec"><h3>배당 분석</h3>
+      <div class="dsub" style="margin-bottom:7px">${hasMarket
+        ? '시장 배당과 모델을 비교합니다. 시장 확률은 마진을 제거한 값, 가치 = 모델 확률 − 시장 확률.'
+        : '시장 배당 미연동 — 이 리그는 공개 배당이 없어 모델 확률·공정 배당만 표시합니다.'}</div>
+      <table class="dtab odtab"><thead><tr><th>마켓</th><th>시장 배당·확률</th><th>모델</th><th>가치</th><th>공정</th></tr></thead>
+        <tbody>${rows.join('')}</tbody></table>
+      ${hcp?`<div class="mkt" style="margin-top:7px">${hcp}</div>`:''}
+      <div class="dnote" style="margin-top:8px;padding-top:7px">${basis}${hcp?'<br>핸디캡 라인은 시장 라인이 없을 때 모델 기준선(예상 마진 반올림)입니다.':''}</div>
+    </div>`;
+  }
+
+  function detailHTML(m){
+    const d = m.detail || {};
+    const md = m.model || {};
+    const pick = PICK_BY_GAME[m.game_key] || null;
+    const top = pick || (d.pick ? {pick:d.pick.pick, market:d.pick.market, selection:d.pick.selection, line:d.pick.line, prob:d.pick.prob, fair_odds:d.pick.fair_odds, market_odds:d.pick.market_odds, market_implied:d.pick.market_implied, edge:d.pick.edge} : modelTop(m));
+    const t = new Date(m.start_kst);
+    const wd = '일월화수목금토'[t.getDay()];
+    const when = `${t.getMonth()+1}/${t.getDate()}(${wd}) ${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
+    const rec = d.recent || {};
+    const rh = rec.home, ra = rec.away, hv = rec.home_venue, av = rec.away_venue;
+    const rest = rec.rest || {};
+    const out = [];
+
+    out.push(`<div class="dtop">
+        <span class="dchip">${ICON[m.sport]||''} ${esc(m.league_name||m.league)}</span>
+        <span>${esc(SPORT_KO[m.sport]||'')}</span>
+        <span class="dtime">${when} KST</span>
+      </div>
+      <div class="dmatch">${teamLine(m.home, m.home_logo, 30)}<span class="vs">vs</span>${teamLine(m.away, m.away_logo, 30)}</div>
+      <div class="dsub">${esc(m.venue||'홈구장')} · ${esc(d.rule_short||'')} 기준</div>`);
+
+    if(top && top.prob!=null){
+      const bits = [];
+      if(top.market_odds!=null) bits.push(`<span>시장 배당 <b>${dec2(top.market_odds)}</b></span>`);
+      if(top.market_implied!=null) bits.push(`<span>시장 확률 <b>${(top.market_implied*100).toFixed(1)}%</b></span>`);
+      if(top.fair_odds!=null) bits.push(`<span>공정 배당 <b>${dec2(top.fair_odds)}</b></span>`);
+      if(top.edge!=null) bits.push(`<span class="edge">가치 ${top.edge>0?'+':''}${(top.edge*100).toFixed(1)}%p</span>`);
+      out.push(`<div class="dpick">
+          <div><span class="k">추천 픽 · ${esc(top.market||'')}</span><div class="v">${esc(top.pick||'–')}</div></div>
+          <div class="p num">${(top.prob*100).toFixed(1)}<small>%</small></div>
+        </div>`);
+      if(bits.length) out.push(`<div class="dbadges">${bits.join('')}</div>`);
+    }
+
+    out.push(`<div class="dsec"><h3>기본 정보</h3><div class="dgrid">
+        <div><dt>리그</dt><dd>${esc(m.league_name||m.league)}</dd></div>
+        <div><dt>경기 시작</dt><dd>${when} KST</dd></div>
+        <div><dt>경기장</dt><dd>${esc(m.venue||'홈구장')}</dd></div>
+        <div><dt>프로토 정산</dt><dd>${esc(d.rule_short||'')}${m.sport==='soccer'?' · 추가시간 포함':''}</dd></div>
+      </div></div>`);
+
+    out.push(oddsSection(m, top));
+
+    if(d.rank && (d.rank.home || d.rank.away)){
+      const row = (logo, name, x)=>{
+        if(!x) return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(null)}${tdCell(null)}${tdCell(null)}</tr>`;
+        const rank = (x.group? x.group+' ':'') + x.rank + '위' + (x.of? '/'+x.of : '');
+        return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(rank)}${tdCell(x.record?esc(x.record):null)}${tdCell(x.streak?esc(x.streak):null)}</tr>`;
+      };
+      out.push(`<div class="dsec"><h3>리그 순위</h3>
+        <table class="dtab"><thead><tr><th>팀</th><th>순위</th><th>전적</th><th>최근</th></tr></thead><tbody>
+          ${row(m.home_logo, m.home, d.rank.home)}
+          ${row(m.away_logo, m.away, d.rank.away)}
+        </tbody></table>
+        <div class="dnote" style="border:0;margin-top:5px;padding-top:0">${esc(d.rank.source||'')} · 실행 시점 기준</div></div>`);
+    }
+
+    if(rh || ra){
+      const rows = [];
+      rows.push(['최근 10경기', tdCell(rh?rh.record:null), tdCell(ra?ra.record:null)]);
+      if(m.sport==='volleyball'){
+        rows.push(['세트 득실', tdCell(rh?`${rh.set_w}-${rh.set_l}`:null), tdCell(ra?`${ra.set_w}-${ra.set_l}`:null)]);
+        rows.push(['경기당 세트', tdCell(rh?f2(rh.avg_total):null), tdCell(ra?f2(ra.avg_total):null)]);
+      } else {
+        rows.push(['평균 득점', tdCell(rh?f2(rh.gf):null), tdCell(ra?f2(ra.gf):null)]);
+        rows.push(['평균 실점', tdCell(rh?f2(rh.ga):null), tdCell(ra?f2(ra.ga):null)]);
+      }
+      if(m.sport==='soccer'){
+        rows.push(['무실점', tdCell(rh?`${rh.cs}/${rh.n}`:null), tdCell(ra?`${ra.cs}/${ra.n}`:null)]);
+        rows.push(['양 팀 득점', tdCell(rh?`${rh.btts}/${rh.n}`:null), tdCell(ra?`${ra.btts}/${ra.n}`:null)]);
+        rows.push(['합계 3골 이상', tdCell(rh?`${rh.over3}/${rh.n}`:null), tdCell(ra?`${ra.over3}/${ra.n}`:null)]);
+      }
+      if(m.sport==='basketball' || m.sport==='baseball'){
+        rows.push(['평균 득실 마진', tdCell(rh?sign1(rh.margin):null), tdCell(ra?sign1(ra.margin):null)]);
+        rows.push(['평균 총점', tdCell(rh?f1(rh.avg_total):null), tdCell(ra?f1(ra.avg_total):null)]);
+      }
+      out.push(`<div class="dsec"><h3>최근 10경기</h3>
+        <table class="dtab"><thead><tr><th>지표</th>
+          <th><div class="tname">${mk(m.home_logo,15)}<span class="nm">${esc(m.home)}</span></div></th>
+          <th><div class="tname">${mk(m.away_logo,15)}<span class="nm">${esc(m.away)}</span></div></th>
+        </tr></thead><tbody>${rows.map(([k,a,b])=>`<tr><th>${k}</th>${a}${b}</tr>`).join('')}</tbody></table></div>`);
+
+      const rows2 = [];
+      rows2.push(['최근 10경기 흐름', tdCell(formChips(rh&&rh.form)), tdCell(formChips(ra&&ra.form))]);
+      const vline = (v)=> v ? `${v.record} <span style="color:var(--dim)">· ${f1(v.gf)}/${f1(v.ga)}</span>` : null;
+      rows2.push(['홈 경기 최근 10', tdCell(vline(hv)), tdCell(null)]);
+      rows2.push(['원정 경기 최근 10', tdCell(null), tdCell(vline(av))]);
+      out.push(`<div class="dsec"><h3>최근 흐름 · 홈/원정</h3>
+        <table class="dtab"><thead><tr><th>표본</th>
+          <th><div class="tname">${mk(m.home_logo,15)}<span class="nm">${esc(m.home)}</span></div></th>
+          <th><div class="tname">${mk(m.away_logo,15)}<span class="nm">${esc(m.away)}</span></div></th>
+        </tr></thead><tbody>${rows2.map(([k,a,b])=>`<tr><th>${k}</th>${a}${b}</tr>`).join('')}</tbody></table></div>`);
+    }
+
+    const ft = d.fatigue || {};
+    const fh = ft.home, fa = ft.away;
+    if(fh || fa){
+      const restTxt = (x)=> !x ? null : (x.b2b
+        ? `${x.rest}일 <span style="color:var(--red)">백투백</span>` : `${x.rest}일`);
+      const cinTxt = (x)=> !x ? null : (x.travel ? '원정 이동' : '홈');
+      const runTxt = (x)=> {
+        if(!x) return null;
+        if(x.away_run >= 2) return `${x.away_run}연속 원정`;
+        return x.away_run === 1 ? '원정 1연전' : (x.travel ? '원정' : '–');
+      };
+      const adjTxt = (x)=> !x ? null : `${((x.factor-1)*100).toFixed(1)}%`;
+      const rows3 = [
+        ['직전 경기 후 휴식', tdCell(restTxt(fh)), tdCell(restTxt(fa))],
+        ['최근 7일 경기', tdCell(fh?`${fh.games7}경기`:null), tdCell(fa?`${fa.games7}경기`:null)],
+        ['최근 14일 경기', tdCell(fh?`${fh.games14}경기`:null), tdCell(fa?`${fa.games14}경기`:null)],
+        ['연속 원정', tdCell(fh?runTxt(fh):null), tdCell(fa?runTxt(fa):null)],
+        ['기대 득점 보정', tdCell(adjTxt(fh)), tdCell(adjTxt(fa))],
+      ];
+      out.push(`<div class="dsec"><h3>피로도 · 원정 이동</h3>
+        <table class="dtab"><thead><tr><th>항목</th>
+          <th><div class="tname">${mk(m.home_logo,15)}<span class="nm">${esc(m.home)}</span></div></th>
+          <th><div class="tname">${mk(m.away_logo,15)}<span class="nm">${esc(m.away)}</span></div></th>
+        </tr></thead><tbody>${rows3.map(([k,a,b])=>`<tr><th>${k}</th>${a}${b}</tr>`).join('')}</tbody></table>
+        <div class="dnote" style="border:0;margin-top:5px;padding-top:0">휴식 1일(백투백)·최근 7일 4경기 이상·3연속 원정이면 기대 득점을 최대 -6%까지 보정합니다.</div>
+      </div>`);
+    }
+
+    if((d.h2h||[]).length){
+      out.push(`<div class="dsec"><h3>상대전적</h3><div class="h2h">${d.h2h.map(h=>`<div>${esc(h.t)}<span class="d">${esc(h.d)}</span></div>`).join('')}</div></div>`);
+    }
+
+    const an = d.analysis || {};
+    if((an.basis||[]).length || (an.risk||[]).length){
+      out.push(`<div class="dsec"><h3>종합 분석</h3>
+        <div class="dbox basis"><div class="h">선택 근거</div><ul>${(an.basis||[]).map(x=>`<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul></div>
+        <div class="dbox risk"><div class="h">반대 리스크</div><ul>${(an.risk||[]).map(x=>`<li>${esc(x)}</li>`).join('') || '<li>–</li>'}</ul></div>
+      </div>`);
+    }
+
+    out.push(`<div class="dnote">부상자·예상 라인업·경기장 날씨는 공개 데이터가 없어 넣지 않았습니다. 모든 수치는 수집한 시즌 경기 로그·공식 순위·배당에서 계산했습니다. 분석 정보 제공용이며 베팅을 대신하지 않습니다.</div>`);
+    return out.join('');
+  }
+
+  function openSheet(key){
+    const m = MATCHES[key];
+    if(!m) return;
+    if(!m.detail) return;
+    SHEET_BODY.innerHTML = detailHTML(m);
+    sheetReturn = document.activeElement;
+    SHEET.classList.add('on');
+    SHEET.setAttribute('aria-hidden','false');
+    document.documentElement.classList.add('lock');
+    const card = document.getElementById('sheetCard');
+    if(card) card.scrollTop = 0;
+    const btn = document.getElementById('sheetClose');
+    if(btn) btn.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    SHEET.classList.remove('on');
+    SHEET.setAttribute('aria-hidden','true');
+    document.documentElement.classList.remove('lock');
+    if(sheetReturn && sheetReturn.focus) sheetReturn.focus({preventScroll:true});
+  }
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  SHEET.addEventListener('click', (e)=>{ if(e.target.hasAttribute('data-close')) closeSheet(); });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape' && SHEET.classList.contains('on')) closeSheet();
+  });
 
   $('#seg').addEventListener('click', e=>{
     const b=e.target.closest('button'); if(!b) return;
