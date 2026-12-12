@@ -526,7 +526,7 @@
   </div>
 </div>
 
-<script src="data.js?v=8e5773ae91"></script>
+<script src="data.js?v=2110d1041b"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
@@ -863,7 +863,10 @@
 
   function renderResults(mode){
     const sport = sportOf(S.tab);
-    const all = (D.recent_results||[]).filter(r=> sport==='all' || r.sport===sport);
+    const all = (D.recent_results||[])
+      .filter(r=> sport==='all' || r.sport===sport)
+      .slice()
+      .sort((a,b)=> (b.start_kst||'').localeCompare(a.start_kst||''));
     const box = $('#results');
     if(!all.length){
       box.innerHTML = `<div class="empty">최근 3일 안에 끝난 경기가 없습니다.<br>경기가 끝나면 스코어와 적중 여부가 여기에 쌓입니다.</div>`;
