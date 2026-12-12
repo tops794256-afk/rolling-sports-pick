@@ -206,6 +206,12 @@
   .g .tl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .g .tl.aw .nm{color:var(--muted);font-weight:500}
   .g .tl .mk{width:20px;height:20px}
+  /* 팀 순위 배지 — 시즌 경기 로그로 계산한 리그 순위 */
+  .rk{flex:0 0 auto;display:inline-block;font-size:8.5px;font-weight:800;line-height:1;letter-spacing:0;
+    padding:2px 4px 2px 3px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);
+    color:var(--dim);font-variant-numeric:tabular-nums}
+  .rk.top{background:rgba(200,160,60,.16);border-color:var(--amber);color:var(--amber)}
+  .g .tl .rk{font-size:8px;padding:1px 3px}
   .bar{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:6px;background:var(--line)}
   .bar i{display:block;height:100%}
   .g .rt{text-align:right}
@@ -538,7 +544,7 @@
   </div>
 </div>
 
-<script src="data.js?v=71cea4854f"></script>
+<script src="data.js?v=a1b0cb226f"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
@@ -567,7 +573,10 @@
     return `<span class="mk" style="width:${s}px;height:${s}px;background-image:url('${SPR.sprite}');`+
       `background-size:${cols*s}px ${(SPR.rows||1)*s}px;background-position:-${x}px -${y}px"></span>`;
   }
-  const teamLine = (n, logo, size)=> `<span class="tm">${mk(logo, size||26)}<span class="nm">${esc(n)}</span></span>`;
+  const teamLine = (n, logo, size, rank, of)=> `<span class="tm">${mk(logo, size||26)}${rankPill(rank, of)}<span class="nm">${esc(n)}</span></span>`;
+  // 순위 배지 — 1~3위는 금색. 값이 없으면 아무것도 그리지 않는다
+  const rankPill = (r, of)=> (r==null || !r) ? ''
+    : `<span class="rk${r<=3?' top':''}" title="${r}위${of?'/'+of+'팀':''}">${r}위</span>`;
 
   // header
   $('#gen').textContent = 'LIVE ' + (D.generated_label||'').replace(/^\d{4}\./,'');
@@ -743,8 +752,8 @@
     return `<div class="g" data-key="${m.game_key}" data-id="${m.id}">
       <div class="t">${hh}:${mm}</div>
       <div class="mm">
-        <div class="tl">${mk(m.home_logo,20)}<span class="nm">${esc(m.home_short||m.home)}</span></div>
-        <div class="tl aw">${mk(m.away_logo,20)}<span class="nm">${esc(m.away_short||m.away)}</span></div>
+        <div class="tl">${mk(m.home_logo,20)}${rankPill(m.home_rank,m.home_rank_of)}<span class="nm">${esc(m.home_short||m.home)}</span></div>
+        <div class="tl aw">${mk(m.away_logo,20)}${rankPill(m.away_rank,m.away_rank_of)}<span class="nm">${esc(m.away_short||m.away)}</span></div>
         ${bar}
       </div>
       <div class="rt"><div class="p num">${pct(top.v)}<span style="font-size:11px">%</span></div><div class="pl">${top.k} 우세</div></div>
@@ -774,7 +783,7 @@
         <span class="chip">${ICON.soccer} ${esc(d.league)}</span>
         <span class="time mono">${dd}(${wd}) ${hh}:${mm}</span>
       </div>
-      <div class="dcase-m">${teamLine(d.home, d.home_logo, 26)}<span class="vs">vs</span>${teamLine(d.away, d.away_logo, 26)}</div>
+      <div class="dcase-m">${teamLine(d.home, d.home_logo, 26, d.home_rank, d.home_rank_of)}<span class="vs">vs</span>${teamLine(d.away, d.away_logo, 26, d.away_rank, d.away_rank_of)}</div>
       <div class="drow">
         <div class="dprob"><span class="k">무승부 확률</span><span class="v num">${pct(d.draw_prob)}<small>%</small></span></div>
         <div class="dmeta">${odds}${sc}${dr}</div>
@@ -1213,18 +1222,18 @@
 
     if(d.rank && (d.rank.home || d.rank.away)){
       const row = (logo, name, x)=>{
-        if(!x) return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(null)}${tdCell(null)}${tdCell(null)}</tr>`;
-        const rank = (x.group? x.group+' ':'') + x.rank + '위' + (x.of? '/'+x.of : '');
+        if(!x) return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(null)}${tdCell(null)}${tdCell(null)}${tdCell(null)}</tr>`;
+        const rank = x.rank!=null ? (x.group? x.group+' ':'') + x.rank + '위' + (x.of? '/'+x.of : '') : null;
         const rec = (()=>{ const t = String(x.record||''); const m = t.match(/^(\d+)-(\d+)-(\d+)$/);
           return m ? `${m[1]}승 ${m[2]}무 ${m[3]}패` : (t || null); })();
-        return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(rank)}${tdCell(rec)}${tdCell(x.streak?esc(x.streak):null)}</tr>`;
+        return `<tr><th><div class="tname">${mk(logo,16)}<span class="nm">${esc(name)}</span></div></th>${tdCell(rank)}${tdCell(x.points)}${tdCell(rec)}${tdCell(x.streak?esc(x.streak):null)}</tr>`;
       };
       out.push(`<div class="dsec"><h3>리그 순위</h3>
-        <table class="dtab"><thead><tr><th>팀</th><th>순위</th><th>전적</th><th>최근</th></tr></thead><tbody>
+        <table class="dtab"><thead><tr><th>팀</th><th>순위</th><th>승점</th><th>전적</th><th>최근</th></tr></thead><tbody>
           ${row(m.home_logo, m.home, d.rank.home)}
           ${row(m.away_logo, m.away, d.rank.away)}
         </tbody></table>
-        <div class="dnote" style="border:0;margin-top:5px;padding-top:0">${esc(d.rank.source||'')} · 실행 시점 기준</div></div>`);
+        <div class="dnote" style="border:0;margin-top:5px;padding-top:0">${esc(d.rank.note||'')}${d.rank.note?' · ':''}${esc(d.rank.source||'')} · 실행 시점 기준</div></div>`);
     }
 
     if(rh || ra){
