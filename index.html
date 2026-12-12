@@ -479,7 +479,7 @@
 
   <section id="sec-draws">
     <div class="shead"><h2>⚖️ 무승부 전용 분석</h2><div class="rule"></div><div class="meta" id="drawmeta"></div></div>
-    <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 축구 <b style="color:var(--text)">전 경기</b>를 무승부 적합도(무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치) 순으로 모두 올립니다. 카드를 누르면 상세 분석이 열립니다.</p>
+    <p class="sdesc"><b style="color:var(--text)">오직 무승부만</b> — 축구 90분 정규시간 기준. 모델 무승부 확률 <b style="color:var(--text)">26% 이상</b>인 경기를 모두 올립니다. 순서는 무승부 확률 · 기대 득점차 · 저득점 성향 · 시장 무승부 배당 대비 가치를 합친 적합도 순입니다. 카드를 누르면 상세 분석이 열립니다.</p>
     <div class="drawkpi" id="drawsum"></div>
     <div class="draws" id="draws"></div>
   </section>
@@ -526,7 +526,7 @@
   </div>
 </div>
 
-<script src="data.js?v=3bcefc7327"></script>
+<script src="data.js?v=92b414e4f5"></script>
 <script>
 (function(){
   const D = window.PICKS_DATA || null;
@@ -776,7 +776,7 @@
   function renderDraws(){
     const list = D.draw_picks || [];
     $('#draws').innerHTML = list.length ? list.map(drawCard).join('')
-      : `<div class="empty">지금 구간에 분석할 축구 경기가 없습니다.<br>축구 일정이 잡히면 전 경기가 적합도 순으로 여기에 표시됩니다.</div>`;
+      : `<div class="empty">지금 구간에 무승부 확률 26% 이상인 축구 경기가 없습니다.<br>해당 경기가 잡히면 적합도 순으로 여기에 표시됩니다.</div>`;
     $('#drawmeta').textContent = list.length ? list.length+'경기 · 적합도 순' : '0경기';
   }
 
